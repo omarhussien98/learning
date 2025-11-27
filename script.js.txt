@@ -1,0 +1,92 @@
+// العناصر من DOM
+const taskForm = document.getElementById("taskForm");
+const taskInput = document.getElementById("taskInput");
+const taskList = document.getElementById("taskList");
+const getDataBtn = document.getElementById("getDataBtn");
+const resetBtn = document.getElementById("resetBtn");
+
+// استدعاء المهام من LocalStorage أو إنشاء مصفوفة جديدة
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+// بيانات وهمية للـ API
+const fakeData = [
+  { id: 101, title: "Learn JavaScript" },
+  { id: 102, title: "Build a React App" },
+  { id: 103, title: "Practice CSS Grid" },
+  { id: 104, title: "Read a JS Book" },
+  { id: 105, title: "Create Portfolio Website" },
+];
+
+// عرض المهام عند التحميل
+displayTasks();
+
+// إضافة مهمة جديدة
+taskForm.addEventListener("submit", function (e) {
+  e.preventDefault();
+  const taskText = taskInput.value.trim();
+  if (!taskText) {
+    alert("Task cannot be empty!");
+    return;
+  }
+  const task = { id: Date.now(), text: taskText };
+  tasks.push(task);
+  saveTasks();
+  displayTasks();
+  taskInput.value = "";
+  alert("Task added successfully!");
+});
+
+// حذف مهمة
+taskList.addEventListener("click", function (e) {
+  if (e.target.classList.contains("delete")) {
+    const id = Number(e.target.dataset.id);
+    tasks = tasks.filter((task) => task.id !== id);
+    saveTasks();
+    displayTasks();
+    alert("Task deleted!");
+  }
+});
+
+// زر Get Data → جلب بيانات وهمية
+getDataBtn.addEventListener("click", function () {
+  fakeData.forEach((item) => {
+    if (!tasks.find((task) => task.id === item.id)) {
+      tasks.push({ id: item.id, text: item.title });
+    }
+  });
+  saveTasks();
+  displayTasks();
+  alert("Data fetched successfully!");
+});
+
+// زر Reset → مسح كل المهام
+resetBtn.addEventListener("click", function () {
+  if (confirm("Are you sure you want to reset all tasks?")) {
+    tasks = [];
+    saveTasks();
+    displayTasks();
+    alert("All tasks have been reset!");
+  }
+});
+
+// حفظ المهام في Local Storage
+function saveTasks() {
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+// عرض المهام
+function displayTasks() {
+  taskList.innerHTML = "";
+  tasks.forEach((task) => {
+    const li = document.createElement("li");
+    li.textContent = task.text;
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.textContent = "Delete";
+    deleteBtn.className = "delete";
+    deleteBtn.dataset.id = task.id;
+
+    li.appendChild(deleteBtn);
+    taskList.appendChild(li);
+  });
+}
